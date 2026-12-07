@@ -28,9 +28,11 @@ jobs:
 
       - name: Prepare Web Assets & Capacitor
         run: |
+          npm config set legacy-peer-deps true
+          rm -f package-lock.json
           mkdir -p www
           if [ -f "package.json" ]; then
-            npm install --legacy-peer-deps
+            npm install --force
             npm run build || true
             if [ -d "dist" ]; then cp -r dist/* www/; fi
           fi
@@ -38,7 +40,7 @@ jobs:
           if [ -z "$(ls -A www)" ]; then
             cp -r *.html *.png *.ttf *.otf *.js *.css www/ 2>/dev/null || true
           fi
-          npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android
+          npm install --force @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "زَكاتي" "com.zakati.app" --web-dir www
           npx cap add android
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>/' android/app/src/main/AndroidManifest.xml
