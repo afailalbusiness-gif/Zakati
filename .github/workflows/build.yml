@@ -30,15 +30,15 @@ jobs:
         run: |
           mkdir -p www
           if [ -f "package.json" ]; then
-            npm install
+            npm install --legacy-peer-deps
             npm run build || true
             if [ -d "dist" ]; then cp -r dist/* www/; fi
           fi
+          cp -rn *.png *.ttf *.otf www/ 2>/dev/null || true
           if [ -z "$(ls -A www)" ]; then
             cp -r *.html *.png *.ttf *.otf *.js *.css www/ 2>/dev/null || true
           fi
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "زَكاتي" "com.zakati.app" --web-dir www
           npx cap add android
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>/' android/app/src/main/AndroidManifest.xml
