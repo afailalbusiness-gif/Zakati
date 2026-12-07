@@ -23,8 +23,8 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android Licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
       - name: Prepare Web Assets & Capacitor
         run: |
@@ -42,6 +42,12 @@ jobs:
           npx cap init "زَكاتي" "com.zakati.app" --web-dir www
           npx cap add android
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>/' android/app/src/main/AndroidManifest.xml
+          if [ -f "icon.png" ]; then
+            for dir in android/app/src/main/res/mipmap-*; do
+              cp icon.png "$dir/ic_launcher.png" 2>/dev/null || true
+              cp icon.png "$dir/ic_launcher_round.png" 2>/dev/null || true
+            done
+          fi
 
       - name: Build Debug APK
         run: |
