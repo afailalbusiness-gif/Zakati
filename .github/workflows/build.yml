@@ -26,24 +26,32 @@ jobs:
       - name: Accept Android Licenses
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
-      - name: Prepare Web Assets & Capacitor
+      - name: Build Web & Wrap with Capacitor
+        env:
+          GEMINI_API_KEY: "dummy_key_for_build"
+          VITE_GEMINI_API_KEY: "dummy_key_for_build"
         run: |
           npm config set legacy-peer-deps true
           rm -f package-lock.json
+          npm install --force
+          npm run build
+
           mkdir -p www
-          if [ -f "package.json" ]; then
-            npm install --force
-            npm run build || true
-            if [ -d "dist" ]; then cp -r dist/* www/; fi
-          fi
-          cp -rn *.png *.ttf *.otf www/ 2>/dev/null || true
-          if [ -z "$(ls -A www)" ]; then
+          if [ -d "dist" ] && [ -n "$(ls -A dist)" ]; then
+            cp -r dist/* www/
+          else
             cp -r *.html *.png *.ttf *.otf *.js *.css www/ 2>/dev/null || true
           fi
-          npm install --force @capacitor/core @capacitor/cli @capacitor/android
+          cp -rn public/* www/ 2>/dev/null || true
+          cp -rn *.png *.ttf *.otf www/ 2>/dev/null || true
+
+          rm -rf android capacitor.config.*
+          npm install --force @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "زَكاتي" "com.zakati.app" --web-dir www
           npx cap add android
+
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>/' android/app/src/main/AndroidManifest.xml
+
           if [ -f "icon.png" ]; then
             for dir in android/app/src/main/res/mipmap-*; do
               cp icon.png "$dir/ic_launcher.png" 2>/dev/null || true
@@ -55,7 +63,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
