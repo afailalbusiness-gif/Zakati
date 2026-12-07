@@ -1,0 +1,6 @@
+{
+  "name": "ميزان الزكاة - Mizan Zakat",
+  "description": "حاسبة الزكاة الشرعية الشاملة لزكاة المال وزكاة الفطر ومتتبع الحول الهجري بأربع لغات.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
