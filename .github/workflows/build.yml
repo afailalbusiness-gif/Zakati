@@ -36,18 +36,11 @@ jobs:
           rm -f package-lock.json
           npm install --force
 
-          # تنظيف إعدادات Vite لتجنب أي خطأ في __dirname أو المسارات النسبية داخل الأندرويد
-          if [ -f "vite.config.ts" ]; then
-            sed -i "s/__dirname/process.cwd()/g" vite.config.ts
-          fi
-          if [ -f "vite.config.js" ]; then
-            sed -i "s/__dirname/process.cwd()/g" vite.config.js
-          fi
+          if [ -f "vite.config.ts" ]; then sed -i "s/__dirname/process.cwd()/g" vite.config.ts; fi
+          if [ -f "vite.config.js" ]; then sed -i "s/__dirname/process.cwd()/g" vite.config.js; fi
 
-          # بناء المشروع باستخدام Vite مباشرة مع مسار نسبي (./) لتفادي الشاشة البيضاء في APK
           npx vite build --base=./
 
-          # تجهيز مجلد www بجميع الملفات والخطوط والأيقونة
           rm -rf www
           mkdir -p www
           if [ -d "dist" ] && [ -n "$(ls -A dist)" ]; then
@@ -58,16 +51,26 @@ jobs:
           cp -rn public/* www/ 2>/dev/null || true
           cp -rn *.png *.ttf *.otf www/ 2>/dev/null || true
 
-          # إعداد Capacitor 6 المتوافق تماماً مع Java 17
           rm -rf android capacitor.config.*
           npm install --force @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "زَكاتي" "com.zakati.app" --web-dir www
+
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.zakati.app",
+            "appName": "Zakati",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
+
           npx cap add android
 
-          # إضافة أذونات الإنترنت والإشعارات والسماح بالاتصال الآمن
+          sed -i 's/<string name="app_name">Zakati<\/string>/<string name="app_name">زَكاتي<\/string>/g' android/app/src/main/res/values/strings.xml
+          sed -i 's/<string name="title_activity_main">Zakati<\/string>/<string name="title_activity_main">زَكاتي<\/string>/g' android/app/src/main/res/values/strings.xml
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" \/>/' android/app/src/main/AndroidManifest.xml
 
-          # وضع أيقونة زكاتي في جميع مقاسات التطبيق
           if [ -f "icon.png" ]; then
             for dir in android/app/src/main/res/mipmap-*; do
               cp icon.png "$dir/ic_launcher.png" 2>/dev/null || true
